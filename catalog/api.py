@@ -10,6 +10,7 @@ from .serializers import CategorySerializer, ProductSerializer, ReviewSerializer
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [permissions.AllowAny]
     queryset = Category.objects.select_related("parent")
     serializer_class = CategorySerializer
     lookup_field = "slug"
@@ -17,6 +18,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [permissions.AllowAny]
     serializer_class = ProductSerializer
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend]
