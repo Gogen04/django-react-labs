@@ -38,7 +38,7 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "+79130000000",
                 "email": "b@example.com",
                 "delivery_method": "pickup",
             },
@@ -64,7 +64,7 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "+79130000000",
                 "email": "b@example.com",
                 "delivery_method": "courier",
             },
@@ -75,7 +75,7 @@ class OrderApiTests(APITestCase):
             "/api/orders/",
             {
                 "full_name": "Покупатель",
-                "phone": "+7913",
+                "phone": "+79130000000",
                 "email": "b@example.com",
                 "delivery_method": "courier",
                 "address": "ул. Каменская, 56",
