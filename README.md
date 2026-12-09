@@ -72,7 +72,8 @@ mkdir -p nginx/certs
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj '/CN=localhost' \
   -addext 'subjectAltName=DNS:localhost' \
   -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build --wait
+docker compose --env-file .env.prod -f docker-compose.prod.yml build web nginx
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --no-build --wait
 curl -ksS https://localhost/healthz/
 ```
 
@@ -81,3 +82,47 @@ curl -ksS https://localhost/healthz/
 задайте соответствующий `APP_VERSION` и запустите Compose с `--no-build`.
 Если релиз меняет схему базы, перед откатом проверьте совместимость схемы
 со старым кодом.
+
+## Сдача лабораторных №1–10
+
+Промежуточный код находится в тегах `lab-01` … `lab-10`. Лабораторная №7
+также использует теги `v1.0.0`, `v1.0.1`, `v1.1.0`. У №10 тег `v1.2.0`.
+Отчёт продаж для варианта 17 расположен по адресу `/orders/reports/sales/`
+на стенде v1.1.0 и доступен менеджеру. Интерфейс OpenAPI находится по
+адресу `/api/docs/`. На прод-стенде документация доступна сотрудникам.
+
+Выгрузка схемы и проверка фронтенда
+
+```sh
+python manage.py spectacular --validate --fail-on-warn --file schema.yml
+cd frontend
+npm ci
+npm run api:types
+npm run lint
+npm test
+npm run build
+ANALYZE=1 npm run build
+```
+
+Разбиение кода уменьшило основной файл с 508,11 до 379,44 кБ
+(с 157,63 до 119,37 кБ после gzip). Маршрутизатор, React DOM и TanStack
+Query нужны при первом открытии каталога. React Hook Form и Zod
+перенесены в загружаемые по требованию файлы форм. При наведении на
+«Войти» и «Оформить заказ» браузер предзагружает соответствующий маршрут.
+
+Стенд лучше собирать по сервисам, чтобы BuildKit не пытался одновременно
+перезаписать один образ под одним тегом. Сервис миграций использует
+готовый образ web.
+
+```sh
+docker compose --env-file .env.prod -f docker-compose.prod.yml build web nginx
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --no-build --wait
+docker compose --env-file .env.prod -f docker-compose.prod.yml exec web python manage.py seed_demo
+cd frontend
+npx playwright install chromium
+E2E_BASE_URL=https://localhost npm run e2e
+```
+
+Демонстрационные учётные записи для локальной базы: `buyer` /
+`buyer12345` и `manager` / `manager12345`. Промокод `STUDENT10`
+действует, `EXPIRED10` просрочен.
