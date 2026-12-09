@@ -11,30 +11,33 @@ export default function Filters() {
 
   useEffect(() => () => window.clearTimeout(searchTimer.current), [])
 
-  function update(name: string, value: string) {
-    setSearchParams(
-      (prev) => {
+  const pending = useRef<Record<string, string>>({})
+
+  function update(name: string, value: string, delay = false) {
+    pending.current[name] = value
+    window.clearTimeout(searchTimer.current)
+    const apply = () => {
+      const changes = pending.current
+      pending.current = {}
+      setSearchParams(prev => {
         const next = new URLSearchParams(prev)
-        if (value) next.set(name, value)
-        else next.delete(name)
+        Object.entries(changes).forEach(([key, text]) => {
+          if (text) next.set(key, text)
+          else next.delete(key)
+        })
         next.delete('page')
         return next
-      },
-      { replace: name === 'q' },
-    )
-  }
-
-  function handleSearch(value: string) {
-    setQuery(value)
-    window.clearTimeout(searchTimer.current)
-    searchTimer.current = window.setTimeout(() => update('q', value.trim()), SEARCH_DELAY)
+      }, { replace: delay })
+    }
+    if (delay) searchTimer.current = window.setTimeout(apply, SEARCH_DELAY)
+    else apply()
   }
 
   return (
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <label>
         Поиск
-        <input type="search" value={query} onChange={(e) => handleSearch(e.target.value)} />
+        <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); update('q', e.target.value.trim(), true) }} />
       </label>
       <label>
         Цена от
@@ -42,7 +45,7 @@ export default function Filters() {
           type="number"
           min={0}
           defaultValue={searchParams.get('price_min') ?? ''}
-          onBlur={(e) => update('price_min', e.target.value)}
+          onChange={(e) => update('price_min', e.target.value, true)}
         />
       </label>
       <label>
@@ -51,7 +54,7 @@ export default function Filters() {
           type="number"
           min={0}
           defaultValue={searchParams.get('price_max') ?? ''}
-          onBlur={(e) => update('price_max', e.target.value)}
+          onChange={(e) => update('price_max', e.target.value, true)}
         />
       </label>
       <label className="inline">

@@ -1463,6 +1463,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Product'
+        suggestion:
+          type: string
+          nullable: true
     PatchedDepartmentRequest:
       type: object
       properties:
