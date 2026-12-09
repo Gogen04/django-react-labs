@@ -1,7 +1,7 @@
 {
   "name": "shop-frontend",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -37,6 +37,7 @@
     "msw": "^3",
     "openapi-typescript": "^7",
     "oxlint": "^1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "~5.9.3",
     "vite": "^8",
     "vitest": "^4"
