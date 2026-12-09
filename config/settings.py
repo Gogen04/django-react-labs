@@ -120,3 +120,11 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+import environ
+
+env = environ.Env()
+environ.Env.read_env(BASE_DIR / ".env")
+SECRET_KEY = env("SECRET_KEY", default="local-development-only")
+DATABASES = {"default": env.db(default="postgresql://corporate_is:local-only@127.0.0.1/corporate_is")}
+INSTALLED_APPS += ["employees"]
