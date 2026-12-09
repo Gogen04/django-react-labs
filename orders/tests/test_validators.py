@@ -6,7 +6,12 @@ from orders.validators import normalize_phone
 
 class NormalizePhoneTests(SimpleTestCase):
     def test_different_formats_give_one_result(self):
-        for raw in ["+7 913 123-45-67", "8 (913) 123-45-67", "89131234567", "9131234567"]:
+        for raw in [
+            "+7 913 123-45-67",
+            "8 (913) 123-45-67",
+            "89131234567",
+            "9131234567",
+        ]:
             with self.subTest(raw=raw):
                 self.assertEqual(normalize_phone(raw), "+79131234567")
 
