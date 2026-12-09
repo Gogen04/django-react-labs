@@ -56,3 +56,28 @@ docker compose exec web python manage.py test
 
 Локальный Git хранит историю. Для проверки Pull Request, правила защиты
 веток и ветки по умолчанию нужен удалённый репозиторий GitHub.
+
+## Магазин и стенд
+
+В среде разработки после миграций выполните
+`docker compose exec web python manage.py seed_catalog --images` и
+`docker compose exec web python manage.py setup_groups`. Витрина работает
+на `http://localhost:8000/`, интерфейс Mailpit — на `http://localhost:8025/`.
+
+Для стенда скопируйте `.env.prod.example` в `.env.prod`, задайте случайный
+`SECRET_KEY` и пароль PostgreSQL. `APP_VERSION` должна совпадать с тегом исходников.
+
+```sh
+mkdir -p nginx/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj '/CN=localhost' \
+  -addext 'subjectAltName=DNS:localhost' \
+  -keyout nginx/certs/localhost.key -out nginx/certs/localhost.crt
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build --wait
+curl -ksS https://localhost/healthz/
+```
+
+Команда `pg_dump -Fc` формирует архив PostgreSQL для восстановления
+через `pg_restore`. При откате переключите исходники на нужный тег,
+задайте соответствующий `APP_VERSION` и запустите Compose с `--no-build`.
+Если релиз меняет схему базы, перед откатом проверьте совместимость схемы
+со старым кодом.
