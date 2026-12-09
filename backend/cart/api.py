@@ -18,6 +18,7 @@ class CartItemSerializer(serializers.Serializer):
     slug = serializers.CharField(source="product.slug")
     image = serializers.ImageField(source="product.image", allow_null=True)
     stock = serializers.IntegerField(source="product.stock")
+    pickup_only = serializers.BooleanField(source="product.pickup_only")
     price = serializers.DecimalField(
         source="product.price", max_digits=10, decimal_places=2
     )

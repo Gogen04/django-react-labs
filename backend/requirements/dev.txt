@@ -2,3 +2,4 @@
 django-debug-toolbar>=6,<10
 ruff>=0.15,<1
 pre-commit>=4,<5
+django-cors-headers>=4,<5

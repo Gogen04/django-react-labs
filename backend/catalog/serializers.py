@@ -31,6 +31,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "old_price",
             "discount_percent",
             "stock",
+            "pickup_only",
             "in_stock",
             "image",
             "rating",

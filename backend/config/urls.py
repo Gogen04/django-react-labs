@@ -7,6 +7,8 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from config.health import healthz
+from workplace.api import SalesCsvView, SalesView
+from workplace.api import router as manager_router
 
 
 class ShopTokenView(TokenObtainPairView):
@@ -15,6 +17,9 @@ class ShopTokenView(TokenObtainPairView):
 
 
 urlpatterns = [
+    path("api/manager/", include(manager_router.urls)),
+    path("api/manager/sales/", SalesView.as_view()),
+    path("api/manager/sales/export/", SalesCsvView.as_view()),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"

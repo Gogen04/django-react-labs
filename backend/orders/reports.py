@@ -53,16 +53,20 @@ def report_view(request):
         return HttpResponse("Дата начала позже даты окончания.", status=400)
     report = sales_report(start, end)
     if request.GET.get("format") == "csv":
-        response = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
-        response["Content-Disposition"] = 'attachment; filename="sales.csv"'
-        writer = csv.writer(response)
-        writer.writerow(["Заказы", "Выручка", "Средний чек"])
-        writer.writerow(report["summary"].values())
-        writer.writerow(["Товар", "Количество", "Выручка"])
-        for row in report["top_revenue"]:
-            name = row["product_name"]
-            if name.startswith(("=", "+", "-", "@", "\t", "\r")):
-                name = "'" + name
-            writer.writerow([name, row["units"], row["revenue"]])
-        return response
+        return sales_report_csv(report)
     return render(request, "orders/report.html", {**report, "start": start, "end": end})
+
+
+def sales_report_csv(report):
+    response = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="sales.csv"'
+    writer = csv.writer(response)
+    writer.writerow(["Заказы", "Выручка", "Средний чек"])
+    writer.writerow(report["summary"].values())
+    writer.writerow(["Товар", "Количество", "Выручка"])
+    for row in report["top_revenue"]:
+        name = row["product_name"]
+        if name.startswith(("=", "+", "-", "@", "\t", "\r")):
+            name = "'" + name
+        writer.writerow([name, row["units"], row["revenue"]])
+    return response

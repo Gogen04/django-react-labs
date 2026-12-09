@@ -94,6 +94,7 @@ class Product(models.Model):
     old_price = models.DecimalField(
         "Старая цена", max_digits=10, decimal_places=2, null=True, blank=True
     )
+    pickup_only = models.BooleanField("Только самовывоз", default=False)
     stock = models.PositiveIntegerField("Остаток", default=0)
     is_active = models.BooleanField("Показывать в каталоге", default=True)
     image = models.ImageField("Фото", upload_to="products/%Y/%m/", blank=True)

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: 'Магазин: REST API'
-  version: 1.2.0
+  version: 2.0.0
 paths:
   /api/auth/me/:
     get:
@@ -313,6 +313,11 @@ paths:
         schema:
           type: integer
       - in: query
+        name: pickup_only
+        schema:
+          type: boolean
+        description: Только самовывоз
+      - in: query
         name: price_max
         schema:
           type: number
@@ -410,6 +415,11 @@ paths:
           * `-name` - Название (descending)
         explode: false
         style: form
+      - in: query
+        name: pickup_only
+        schema:
+          type: boolean
+        description: Только самовывоз
       - in: query
         name: price_max
         schema:
@@ -783,6 +793,160 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/manager/products/:
+    get:
+      operationId: manager_products_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - manager
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedManagedProductList'
+          description: ''
+    post:
+      operationId: manager_products_create
+      tags:
+      - manager
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ManagedProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ManagedProductRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagedProductRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedProduct'
+          description: ''
+  /api/manager/products/{id}/:
+    get:
+      operationId: manager_products_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this товар.
+        required: true
+      tags:
+      - manager
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedProduct'
+          description: ''
+    patch:
+      operationId: manager_products_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this товар.
+        required: true
+      tags:
+      - manager
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedProductRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedManagedProductRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedProduct'
+          description: ''
+  /api/manager/sales/:
+    get:
+      operationId: manager_sales_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - manager
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sales'
+          description: ''
+  /api/manager/sales/export/:
+    get:
+      operationId: manager_sales_export_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - manager
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/orders/:
     get:
       operationId: orders_list
@@ -974,6 +1138,8 @@ components:
           nullable: true
         stock:
           type: integer
+        pickup_only:
+          type: boolean
         price:
           type: string
           format: decimal
@@ -987,6 +1153,7 @@ components:
       required:
       - image
       - name
+      - pickup_only
       - price
       - product_id
       - quantity
@@ -1053,6 +1220,19 @@ components:
       - email
       - full_name
       - phone
+    Daily:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date-time
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - day
+      - revenue
     DeliveryMethodEnum:
       enum:
       - pickup
@@ -1135,6 +1315,124 @@ components:
       - full_name
       - hired_at
       - position
+    ManagedProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+          title: Категория
+        name:
+          type: string
+          title: Название
+          maxLength: 200
+        sku:
+          type: string
+          title: Артикул
+          maxLength: 32
+        slug:
+          type: string
+          title: Адрес в URL
+          maxLength: 200
+          pattern: ^[-a-zA-Z0-9_]+$
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Цена
+        old_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          title: Старая цена
+        description:
+          type: string
+          title: Описание
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+        image:
+          type: string
+          format: uri
+          nullable: true
+          title: Фото
+        is_active:
+          type: boolean
+          title: Показывать в каталоге
+        pickup_only:
+          type: boolean
+          title: Только самовывоз
+      required:
+      - category
+      - id
+      - name
+      - price
+      - sku
+      - slug
+    ManagedProductRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+          title: Категория
+        name:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 200
+        sku:
+          type: string
+          minLength: 1
+          title: Артикул
+          maxLength: 32
+        slug:
+          type: string
+          minLength: 1
+          title: Адрес в URL
+          maxLength: 200
+          pattern: ^[-a-zA-Z0-9_]+$
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Цена
+        old_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          title: Старая цена
+        description:
+          type: string
+          title: Описание
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+        image:
+          type: string
+          format: binary
+          title: Фото
+        is_active:
+          type: boolean
+          title: Показывать в каталоге
+        pickup_only:
+          type: boolean
+          title: Только самовывоз
+      required:
+      - category
+      - name
+      - price
+      - sku
+      - slug
     Me:
       type: object
       properties:
@@ -1417,6 +1715,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Employee'
+    PaginatedManagedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedProduct'
     PaginatedOrderList:
       type: object
       required:
@@ -1489,6 +1810,58 @@ components:
         department:
           type: integer
           nullable: true
+    PatchedManagedProductRequest:
+      type: object
+      properties:
+        category:
+          type: integer
+          title: Категория
+        name:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 200
+        sku:
+          type: string
+          minLength: 1
+          title: Артикул
+          maxLength: 32
+        slug:
+          type: string
+          minLength: 1
+          title: Адрес в URL
+          maxLength: 200
+          pattern: ^[-a-zA-Z0-9_]+$
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Цена
+        old_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          title: Старая цена
+        description:
+          type: string
+          title: Описание
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+        image:
+          type: string
+          format: binary
+          title: Фото
+        is_active:
+          type: boolean
+          title: Показывать в каталоге
+        pickup_only:
+          type: boolean
+          title: Только самовывоз
     PatchedQuantityRequest:
       type: object
       properties:
@@ -1541,6 +1914,9 @@ components:
           minimum: 0
           format: int64
           title: Остаток
+        pickup_only:
+          type: boolean
+          title: Только самовывоз
         in_stock:
           type: boolean
           readOnly: true
@@ -1661,6 +2037,38 @@ components:
       required:
       - rating
       - text
+    Sales:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/Summary'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/Daily'
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Status'
+        top_revenue:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProduct'
+      required:
+      - daily
+      - statuses
+      - summary
+      - top_revenue
+    Status:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - status
     StatusChangeRequest:
       type: object
       properties:
@@ -1671,6 +2079,23 @@ components:
           maxLength: 300
       required:
       - status
+    Summary:
+      type: object
+      properties:
+        orders:
+          type: integer
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - average
+      - orders
+      - revenue
     TokenObtainPair:
       type: object
       properties:
@@ -1714,6 +2139,21 @@ components:
           minLength: 1
       required:
       - refresh
+    TopProduct:
+      type: object
+      properties:
+        product_name:
+          type: string
+        units:
+          type: integer
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - product_name
+      - revenue
+      - units
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -14,6 +14,7 @@ class ProductFilter(django_filters.FilterSet):
     price_max = django_filters.NumberFilter(
         field_name="price", lookup_expr="lte", label="Цена до"
     )
+    pickup_only = django_filters.BooleanFilter(label="Только самовывоз")
     in_stock = django_filters.BooleanFilter(method="filter_in_stock", label="В наличии")
     on_sale = django_filters.BooleanFilter(method="filter_on_sale", label="Со скидкой")
     ordering = django_filters.OrderingFilter(

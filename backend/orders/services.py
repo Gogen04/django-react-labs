@@ -64,6 +64,9 @@ def place_order(
     }
     for item in items:
         product = products[item.product_id]
+        if delivery_method == Order.Delivery.COURIER and product.pickup_only:
+            raise OrderError(f"Для игры «{product.name}» доступен только самовывоз.")
+
         if not product.is_active:
             raise OrderError(f"Товар «{product.name}» снят с продажи.")
         if product.stock < item.quantity:
