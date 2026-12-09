@@ -103,3 +103,5 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 INSTALLED_APPS += ["employees", "rest_framework"]
+INSTALLED_APPS += ["accounts"]
+AUTH_USER_MODEL = "accounts.User"
