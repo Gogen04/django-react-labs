@@ -47,6 +47,10 @@ def place_order(
     promo_code="",
 ):
     """Оформляет заказ из корзины: списывает остатки, применяет промокод, очищает корзину."""
+    address = address.strip()
+    if delivery_method == Order.Delivery.COURIER and not address:
+        raise OrderError("Для доставки курьером укажите адрес.")
+    cart = type(cart).objects.select_for_update().get(pk=cart.pk)
     items = list(cart.items.all())
     if not items:
         raise OrderError("Корзина пуста.")
