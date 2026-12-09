@@ -108,6 +108,9 @@ class OrderApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Order.objects.get().status, "confirmed")
         self.assertEqual(self.client.post(url, {"status": "new"}).status_code, 400)
+        cancelled = self.client.post(url, {"status": "cancelled"})
+        self.assertEqual(cancelled.status_code, 400)
+        self.assertIn("comment", cancelled.data)
 
     def test_employees_api_is_closed_for_customers(self):
         self.client.force_authenticate(self.buyer)

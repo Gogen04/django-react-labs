@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { orderQuery } from './api/orders'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
 import { meQuery, requireManager, requireUser } from './auth/session'

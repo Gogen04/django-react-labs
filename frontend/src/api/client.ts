@@ -26,7 +26,7 @@ export class ApiError extends Error {
 
 // DRF отвечает на ошибки по-разному: {"detail": "..."}, {"поле": ["..."]} или ["..."]
 export function toApiError(response: Response, body: unknown): ApiError {
-  if (Array.isArray(body)) return new ApiError(response.status, body.join(' '))
+  if (Array.isArray(body)) return new ApiError(response.status, body.join(' '), {})
   if (body && typeof body === 'object') {
     const { detail, ...rest } = body as Record<string, unknown>
     const fields = Object.fromEntries(

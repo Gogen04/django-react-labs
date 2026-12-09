@@ -32,8 +32,10 @@ class CatalogPagination(PageNumberPagination):
         query = self.request.query_params.get("q", "").strip()
         if self.page.paginator.count == 0 and query:
             response.data["suggestion"] = (
-                Product.objects.active().similar_to(query)
-                .values_list("name", flat=True).first()
+                Product.objects.active()
+                .similar_to(query)
+                .values_list("name", flat=True)
+                .first()
             )
         return response
 
