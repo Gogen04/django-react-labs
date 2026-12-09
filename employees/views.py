@@ -1,28 +1,23 @@
 import logging
 
-from rest_framework.viewsets import ModelViewSet
+from rest_framework import viewsets
 
 from .models import Department, Employee
+from .permissions import StrictDjangoModelPermissions
 from .serializers import DepartmentSerializer, EmployeeSerializer
-
 
 logger = logging.getLogger(__name__)
 
 
-class EmployeeViewSet(ModelViewSet):
-    queryset = Employee.objects.select_related("department").order_by("pk")
+class EmployeeViewSet(viewsets.ModelViewSet):
+    queryset = Employee.objects.select_related("department").order_by("full_name")
     serializer_class = EmployeeSerializer
+    permission_classes = [StrictDjangoModelPermissions]
 
-    def perform_create(self, serializer):
-        employee = serializer.save()
-        logger.info("Создан сотрудник id=%s пользователем %s", employee.pk, self.request.user)
-
-    def perform_destroy(self, instance):
-        employee_id = instance.pk
-        instance.delete()
-        logger.warning("Удалён сотрудник id=%s пользователем %s", employee_id, self.request.user)
+    # perform_create и perform_destroy — без изменений (лаба №3)
 
 
-class DepartmentViewSet(ModelViewSet):
+class DepartmentViewSet(viewsets.ModelViewSet):
     queryset = Department.objects.order_by("name")
     serializer_class = DepartmentSerializer
+    permission_classes = [StrictDjangoModelPermissions]

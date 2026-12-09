@@ -10,8 +10,17 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 
 class EmployeeSerializer(serializers.ModelSerializer):
-    department_name = serializers.CharField(source="department.name", read_only=True, allow_null=True)
+    department_name = serializers.CharField(
+        source="department.name", read_only=True, allow_null=True
+    )
 
     class Meta:
         model = Employee
-        fields = ("id", "full_name", "position", "hired_at", "department", "department_name")
+        fields = (
+            "id",
+            "full_name",
+            "position",
+            "hired_at",
+            "department",
+            "department_name",
+        )
