@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Отчёт продаж{% endblock %}
+{% block content %}
+<h1>Отчёт продаж</h1>
+<form method="get" class="mb-4">
+  <label>Начало <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+  <label>Окончание <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+  <button name="format" value="html">Показать</button>
+  <button name="format" value="csv">Скачать CSV</button>
+</form>
+<p>Заказов {{ summary.orders }} · Выручка {{ summary.revenue }} ₽ · Средний чек {{ summary.average|floatformat:2 }} ₽</p>
+<h2>Заказы по статусам</h2>
+<ul>{% for row in statuses %}<li>{{ row.status }} — {{ row.count }}</li>{% endfor %}</ul>
+<h2>Способы доставки</h2>
+<ul>{% for row in delivery %}<li>{{ row.delivery_method }} — {{ row.count }}</li>{% endfor %}</ul>
+<h2>Топ-10 по выручке</h2>
+<ol>{% for row in top_revenue %}<li>{{ row.product_name }} — {{ row.revenue }} ₽</li>{% empty %}<li>Продаж нет</li>{% endfor %}</ol>
+<h2>Топ-10 по количеству</h2>
+<ol>{% for row in top_units %}<li>{{ row.product_name }} — {{ row.units }} шт.</li>{% empty %}<li>Продаж нет</li>{% endfor %}</ol>
+{% endblock %}
