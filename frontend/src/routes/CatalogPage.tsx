@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { productsQuery } from '../api/queries'
 import Filters from '../components/Filters'
 import Pagination from '../components/Pagination'
@@ -14,9 +14,13 @@ export default function CatalogPage() {
     productsQuery(query),
   )
 
+  const suggestedParams = new URLSearchParams(searchParams)
+  if (data?.suggestion) suggestedParams.set('q', data.suggestion)
+  suggestedParams.delete('page')
+
   return (
     <>
-      <Filters key={query.category ?? ''} />
+      <Filters key={`${query.category ?? ''}:${query.q ?? ''}`} />
       {isPending ? (
         <ProductGridSkeleton />
       ) : isError ? (
@@ -27,7 +31,10 @@ export default function CatalogPage() {
           </button>
         </div>
       ) : data.results.length === 0 ? (
-        <p className="muted">Ничего не найдено. Измените условия поиска.</p>
+        <div>
+          <p className="muted">Ничего не найдено. Измените условия поиска.</p>
+          {data.suggestion && <p>Возможно, вы искали: <Link to={`/?${suggestedParams}`}>{data.suggestion}</Link></p>}
+        </div>
       ) : (
         <>
           <p className="muted">Найдено: {data.count}</p>

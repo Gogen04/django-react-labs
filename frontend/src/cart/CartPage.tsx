@@ -1,14 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
+import { priceChangesQuery } from '../auth/session'
 import { Link } from 'react-router'
 import { formatPrice } from '../lib/format'
 import { useCart } from './useCart'
 
 export default function CartPage() {
   const cart = useCart()
+  const changes = useQuery(priceChangesQuery()).data ?? []
 
   if (cart.items.length === 0) {
     return (
       <section className="details narrow">
         <h1>Корзина</h1>
+      {changes.map(change => <p role="status" key={change.name}>
+        Цена изменилась для «{change.name}»: было {formatPrice(change.before)}, стало {formatPrice(change.after)}.
+      </p>)}
         <p className="muted">
           Корзина пуста. <Link to="/">В каталог</Link>
         </p>
@@ -19,6 +25,9 @@ export default function CartPage() {
   return (
     <section className="details narrow">
       <h1>Корзина</h1>
+      {changes.map(change => <p role="status" key={change.name}>
+        Цена изменилась для «{change.name}»: было {formatPrice(change.before)}, стало {formatPrice(change.after)}.
+      </p>)}
       <table className="table">
         <tbody>
           {cart.items.map((item) => (

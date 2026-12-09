@@ -1,3 +1,5 @@
+import { useId, useRef } from 'react'
+import Pagination from '../components/Pagination'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { api, toApiError, type Order, type OrderStatus } from '../api/client'
@@ -13,9 +15,11 @@ function isStatus(value: string | null): value is OrderStatus {
 
 function OrderRow({ order }: { order: Order }) {
   const queryClient = useQueryClient()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const dialogTitle = useId()
+  const returnFocus = useRef<HTMLButtonElement>(null)
   const change = useMutation({
-    mutationFn: async (status: OrderStatus) => {
-      const comment = status === 'cancelled' ? (window.prompt('Причина отмены') ?? '') : ''
+    mutationFn: async ({ status, comment }: { status: OrderStatus; comment?: string }) => {
       const { data, error, response } = await api.POST('/api/orders/{id}/status/', {
         params: { path: { id: order.id } },
         body: { status, comment },
@@ -42,11 +46,36 @@ function OrderRow({ order }: { order: Order }) {
             type="button"
             className={status === 'cancelled' ? 'secondary' : undefined}
             disabled={change.isPending}
-            onClick={() => change.mutate(status)}
+            onClick={event => {
+              if (status === 'cancelled') {
+                returnFocus.current = event.currentTarget
+                dialog.current?.showModal()
+              } else change.mutate({ status })
+            }}
           >
             {transitionLabels[status]}
           </button>
         ))}
+        <dialog ref={dialog} aria-labelledby={dialogTitle} onClose={() => returnFocus.current?.focus()}>
+          <form onSubmit={event => {
+            event.preventDefault()
+            const form = event.currentTarget
+            const comment = String(new FormData(form).get('comment') ?? '').trim()
+            if (!comment) {
+              form.querySelector('textarea')?.focus()
+              return
+            }
+            change.mutate({ status: 'cancelled', comment }, {
+              onSuccess: () => { form.reset(); dialog.current?.close() },
+            })
+          }}>
+            <h2 id={dialogTitle}>Отменить заказ №{order.id}</h2>
+            <label>Причина отмены<textarea name="comment" required maxLength={300} autoFocus /></label>
+            <button type="button" onClick={() => dialog.current?.close()}>Закрыть</button>
+            <button type="submit" disabled={change.isPending}>Отменить заказ</button>
+            {change.error && <p role="alert">{change.error.message}</p>}
+          </form>
+        </dialog>
         {change.error && <span className="error">{change.error.message}</span>}
       </td>
     </tr>
@@ -94,6 +123,7 @@ export default function ManagerOrdersPage() {
           </tbody>
         </table>
       )}
+      {data && <Pagination count={data.count} />}
     </section>
   )
 }

@@ -1,10 +1,13 @@
+import Pagination from '../components/Pagination'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ordersQuery } from '../api/orders'
 import { formatDate, formatPrice } from '../lib/format'
 
 export default function OrdersPage() {
-  const { data, isPending, isError, error } = useQuery(ordersQuery({}))
+  const [params] = useSearchParams()
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const { data, isPending, isError, error } = useQuery(ordersQuery({ page }))
 
   if (isPending) return <p className="muted">Загрузка…</p>
   if (isError) return <p className="error">Не удалось загрузить заказы: {error.message}</p>
@@ -32,6 +35,7 @@ export default function OrdersPage() {
           </tbody>
         </table>
       )}
+      {data && <Pagination count={data.count} />}
     </section>
   )
 }

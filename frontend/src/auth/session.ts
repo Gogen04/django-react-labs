@@ -18,7 +18,15 @@ export const meQuery = () =>
     staleTime: Infinity,
   })
 
+type PriceChange = { name: string; before: string; after: string }
+export const priceChangesQuery = () => queryOptions({
+  queryKey: ['cart-price-changes'],
+  queryFn: async () => [] as PriceChange[],
+  staleTime: Infinity,
+})
+
 function resetUserData() {
+  queryClient.removeQueries({ queryKey: priceChangesQuery().queryKey })
   queryClient.setQueryData(meQuery().queryKey, null)
   queryClient.removeQueries({ queryKey: ['cart'] })
   queryClient.removeQueries({ queryKey: ['orders'] })
@@ -40,10 +48,20 @@ export async function login(username: string, password: string) {
   tokens.save(data)
   const items = guestCart.items()
   if (items.length > 0) {
-    await api.POST('/api/cart/merge/', {
+    const merged = await api.POST('/api/cart/merge/', {
       body: { items: items.map((item) => ({ product: item.product_id, quantity: item.quantity })) },
     })
-    guestCart.clear()
+    if (merged.data) {
+      const oldPrices = new Map(items.map(item => [item.product_id, item.price]))
+      const changes = merged.data.items.flatMap(item => {
+        const before = oldPrices.get(item.product_id)
+        return before !== undefined && Number(before) !== Number(item.price)
+          ? [{ name: item.name, before, after: item.price }]
+          : []
+      })
+      queryClient.setQueryData(priceChangesQuery().queryKey, changes)
+      guestCart.clear()
+    }
   }
   queryClient.removeQueries({ queryKey: ['cart'] })
   await queryClient.invalidateQueries({ queryKey: meQuery().queryKey })
