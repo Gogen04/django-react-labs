@@ -14,7 +14,9 @@ from .models import Order, OrderItem
 def sales_report(start, end):
     orders = Order.objects.filter(created_at__date__range=(start, end))
     sales = orders.exclude(status=Order.Status.CANCELLED)
-    line_total = ExpressionWrapper(F("price") * F("quantity"), output_field=DecimalField())
+    line_total = ExpressionWrapper(
+        F("price") * F("quantity"), output_field=DecimalField()
+    )
     products = (
         OrderItem.objects.filter(order__in=sales)
         .values("product_id", "product_name")
@@ -26,8 +28,14 @@ def sales_report(start, end):
             revenue=Sum("total", filter=~Q(status=Order.Status.CANCELLED), default=0),
             average=Avg("total", filter=~Q(status=Order.Status.CANCELLED), default=0),
         ),
-        "statuses": list(orders.values("status").annotate(count=Count("pk")).order_by("status")),
-        "delivery": list(orders.values("delivery_method").annotate(count=Count("pk")).order_by("delivery_method")),
+        "statuses": list(
+            orders.values("status").annotate(count=Count("pk")).order_by("status")
+        ),
+        "delivery": list(
+            orders.values("delivery_method")
+            .annotate(count=Count("pk"))
+            .order_by("delivery_method")
+        ),
         "top_units": list(products.order_by("-units", "product_name")[:10]),
         "top_revenue": list(products.order_by("-revenue", "product_name")[:10]),
     }

@@ -10,4 +10,6 @@ def normalize_phone(value):
         return "+7" + digits[1:]
     if len(digits) == 10 and digits[0] == "9":
         return "+7" + digits
-    raise ValidationError("Введите российский номер телефона, например +7 913 123-45-67.")
+    raise ValidationError(
+        "Введите российский номер телефона, например +7 913 123-45-67."
+    )
