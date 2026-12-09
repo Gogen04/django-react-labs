@@ -16,3 +16,12 @@ python manage.py runserver
 ```
 
 Администрирование доступно по адресу http://127.0.0.1:8000/admin/.
+
+## API
+
+Коллекции `/api/employees/` и `/api/departments/` принимают GET и POST.
+На адресе с идентификатором доступны GET, PATCH, PUT и DELETE.
+
+```sh
+curl -H 'Accept: application/json' http://127.0.0.1:8000/api/employees/
+```
