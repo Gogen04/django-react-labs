@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from rest_framework import serializers
 
 from .models import Order, OrderItem, OrderStatusLog
@@ -49,6 +50,9 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+from .validators import normalize_phone
+
+
 class CheckoutSerializer(serializers.ModelSerializer):
     promo_code = serializers.CharField(max_length=30, required=False, allow_blank=True)
 
@@ -63,6 +67,13 @@ class CheckoutSerializer(serializers.ModelSerializer):
             "comment",
             "promo_code",
         ]
+
+
+    def validate_phone(self, value):
+        try:
+            return normalize_phone(value)
+        except ValidationError as error:
+            raise serializers.ValidationError(error.messages) from error
 
 
 class StatusChangeSerializer(serializers.Serializer):
