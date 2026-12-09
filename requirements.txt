@@ -2,3 +2,4 @@ Django>=5.2,<6
 django-environ>=0.12,<1
 psycopg[binary]>=3.2,<4
 djangorestframework>=3.16,<4
+django-debug-toolbar>=6,<10
