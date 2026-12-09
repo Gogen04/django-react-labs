@@ -1,3 +1,4 @@
+import AddToCartButton from '../components/AddToCartButton'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { productQuery } from '../api/queries'
@@ -23,6 +24,7 @@ export default function ProductPage() {
       </p>
       <p>{product.description}</p>
       <h2>Отзывы ({product.reviews_count})</h2>
+      <AddToCartButton product={product} />
       <Reviews slug={slug} />
     </article>
   )
