@@ -7,7 +7,7 @@
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements/dev.txt
 cp .env.example .env
 docker compose up -d --wait db
 python manage.py migrate
@@ -38,3 +38,21 @@ curl -H 'Accept: application/json' http://127.0.0.1:8000/api/employees/
 `python manage.py loaddata employees_demo`.
 Для своих данных перед пересозданием учебной базы сохраните их командой
 `python manage.py dumpdata employees --indent 2 > employees_data.json`.
+
+## Разработка в Docker
+
+```sh
+cp .env.example .env
+docker compose up -d --build --wait
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py loaddata employees_demo
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test
+```
+
+Данные PostgreSQL сохраняются в томе `pgdata`. Ветка `develop` служит
+для разработки, `main` для выпусков. Изменения начинаются в `feature/*`.
+Для выпусков используются `release/*`, для срочных исправлений — `hotfix/*`.
+
+Локальный Git хранит историю. Для проверки Pull Request, правила защиты
+веток и ветки по умолчанию нужен удалённый репозиторий GitHub.
