@@ -92,7 +92,7 @@ const authMiddleware: Middleware = {
 }
 
 export const api = createClient<paths>({
-  baseUrl: window.location.origin,
+  baseUrl: import.meta.env.VITE_API_URL || window.location.origin,
   // fetch берём в момент запроса, а не при создании клиента: так его подменяет MSW в тестах
   fetch: (request) => fetch(request),
 })

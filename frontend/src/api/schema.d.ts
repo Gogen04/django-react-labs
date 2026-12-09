@@ -285,6 +285,70 @@ export interface paths {
         patch: operations["employees_partial_update"];
         trace?: never;
     };
+    "/api/manager/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["manager_products_list"];
+        put?: never;
+        post: operations["manager_products_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager/products/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["manager_products_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["manager_products_partial_update"];
+        trace?: never;
+    };
+    "/api/manager/sales/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["manager_sales_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manager/sales/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["manager_sales_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/": {
         parameters: {
             query?: never;
@@ -373,6 +437,7 @@ export interface components {
             /** Format: uri */
             image: string | null;
             stock: number;
+            pickup_only: boolean;
             /** Format: decimal */
             price: string;
             quantity: number;
@@ -401,6 +466,12 @@ export interface components {
             /** Комментарий */
             comment?: string;
             promo_code?: string;
+        };
+        Daily: {
+            /** Format: date-time */
+            day: string;
+            /** Format: decimal */
+            revenue: string;
         };
         /**
          * @description * `pickup` - Самовывоз
@@ -432,6 +503,79 @@ export interface components {
             /** Format: date */
             hired_at: string;
             department?: number | null;
+        };
+        ManagedProduct: {
+            readonly id: number;
+            /** Категория */
+            category: number;
+            /** Название */
+            name: string;
+            /** Артикул */
+            sku: string;
+            /** Адрес в URL */
+            slug: string;
+            /**
+             * Цена
+             * Format: decimal
+             */
+            price: string;
+            /**
+             * Старая цена
+             * Format: decimal
+             */
+            old_price?: string | null;
+            /** Описание */
+            description?: string;
+            /**
+             * Остаток
+             * Format: int64
+             */
+            stock?: number;
+            /**
+             * Фото
+             * Format: uri
+             */
+            image?: string | null;
+            /** Показывать в каталоге */
+            is_active?: boolean;
+            /** Только самовывоз */
+            pickup_only?: boolean;
+        };
+        ManagedProductRequest: {
+            /** Категория */
+            category: number;
+            /** Название */
+            name: string;
+            /** Артикул */
+            sku: string;
+            /** Адрес в URL */
+            slug: string;
+            /**
+             * Цена
+             * Format: decimal
+             */
+            price: string;
+            /**
+             * Старая цена
+             * Format: decimal
+             */
+            old_price?: string | null;
+            /** Описание */
+            description?: string;
+            /**
+             * Остаток
+             * Format: int64
+             */
+            stock?: number;
+            /**
+             * Фото
+             * Format: binary
+             */
+            image?: string;
+            /** Показывать в каталоге */
+            is_active?: boolean;
+            /** Только самовывоз */
+            pickup_only?: boolean;
         };
         Me: {
             readonly id: number;
@@ -571,6 +715,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Employee"][];
         };
+        PaginatedManagedProductList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ManagedProduct"][];
+        };
         PaginatedOrderList: {
             /** @example 123 */
             count: number;
@@ -612,6 +771,42 @@ export interface components {
             hired_at?: string;
             department?: number | null;
         };
+        PatchedManagedProductRequest: {
+            /** Категория */
+            category?: number;
+            /** Название */
+            name?: string;
+            /** Артикул */
+            sku?: string;
+            /** Адрес в URL */
+            slug?: string;
+            /**
+             * Цена
+             * Format: decimal
+             */
+            price?: string;
+            /**
+             * Старая цена
+             * Format: decimal
+             */
+            old_price?: string | null;
+            /** Описание */
+            description?: string;
+            /**
+             * Остаток
+             * Format: int64
+             */
+            stock?: number;
+            /**
+             * Фото
+             * Format: binary
+             */
+            image?: string;
+            /** Показывать в каталоге */
+            is_active?: boolean;
+            /** Только самовывоз */
+            pickup_only?: boolean;
+        };
         PatchedQuantityRequest: {
             quantity?: number;
         };
@@ -642,6 +837,8 @@ export interface components {
              * Format: int64
              */
             stock?: number;
+            /** Только самовывоз */
+            pickup_only?: boolean;
             readonly in_stock: boolean;
             /**
              * Фото
@@ -685,9 +882,26 @@ export interface components {
             /** Отзыв */
             text: string;
         };
+        Sales: {
+            summary: components["schemas"]["Summary"];
+            daily: components["schemas"]["Daily"][];
+            statuses: components["schemas"]["Status"][];
+            top_revenue: components["schemas"]["TopProduct"][];
+        };
+        Status: {
+            status: string;
+            count: number;
+        };
         StatusChangeRequest: {
             status: components["schemas"]["OrderStatusEnum"];
             comment?: string;
+        };
+        Summary: {
+            orders: number;
+            /** Format: decimal */
+            revenue: string;
+            /** Format: decimal */
+            average: string;
         };
         TokenObtainPair: {
             readonly access: string;
@@ -702,6 +916,12 @@ export interface components {
         };
         TokenRefreshRequest: {
             refresh: string;
+        };
+        TopProduct: {
+            product_name: string;
+            units: number;
+            /** Format: decimal */
+            revenue: string;
         };
     };
     responses: never;
@@ -986,6 +1206,8 @@ export interface operations {
                 ordering?: ("-created_at" | "-name" | "-price" | "-rating" | "created_at" | "name" | "price" | "rating")[];
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Только самовывоз */
+                pickup_only?: boolean;
                 /** @description Цена до */
                 price_max?: number;
                 /** @description Цена от */
@@ -1052,6 +1274,8 @@ export interface operations {
                  *     * `-name` - Название (descending)
                  */
                 ordering?: ("-created_at" | "-name" | "-price" | "-rating" | "created_at" | "name" | "price" | "rating")[];
+                /** @description Только самовывоз */
+                pickup_only?: boolean;
                 /** @description Цена до */
                 price_max?: number;
                 /** @description Цена от */
@@ -1392,6 +1616,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Employee"];
+                };
+            };
+        };
+    };
+    manager_products_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedManagedProductList"];
+                };
+            };
+        };
+    };
+    manager_products_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ManagedProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ManagedProductRequest"];
+                "application/json": components["schemas"]["ManagedProductRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProduct"];
+                };
+            };
+        };
+    };
+    manager_products_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this товар. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProduct"];
+                };
+            };
+        };
+    };
+    manager_products_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this товар. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["PatchedManagedProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedManagedProductRequest"];
+                "application/json": components["schemas"]["PatchedManagedProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProduct"];
+                };
+            };
+        };
+    };
+    manager_sales_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sales"];
+                };
+            };
+        };
+    };
+    manager_sales_export_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };

@@ -11,7 +11,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="card">
-      <img className="card-image" src={product.image ?? '/no-image.svg'} alt="" loading="lazy" />
+      {product.image && <img className="card-image" src={product.image} alt="" loading="lazy" />}
       <span className="muted">{product.category.name}</span>
       <h2>
         <Link to={`/products/${product.slug}`} onMouseEnter={prefetch} onFocus={prefetch}>
@@ -31,6 +31,7 @@ export default function ProductCard({ product }: { product: Product }) {
           ★ {product.rating} ({product.reviews_count})
         </p>
       )}
+      {product.pickup_only && <span className="muted">Только самовывоз</span>}
       <AddToCartButton product={product} />
     </article>
   )

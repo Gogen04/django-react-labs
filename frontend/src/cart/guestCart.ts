@@ -47,6 +47,7 @@ export const guestCart = {
         slug: product.slug,
         image: product.image ?? null,
         stock: product.stock ?? 0,
+        pickup_only: product.pickup_only ?? false,
         price: product.price,
         quantity: next,
       }),

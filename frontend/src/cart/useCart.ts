@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, toApiError, type Cart, type CartItem, type Product } from '../api/client'
 import { meQuery } from '../auth/session'
@@ -23,7 +24,7 @@ export type CartState = {
   error: Error | null
 }
 
-export function useCart(): CartState {
+export function useCartState(): CartState {
   const queryClient = useQueryClient()
   const { data: me } = useQuery(meQuery())
   const isGuest = !me
@@ -91,4 +92,12 @@ export function useCart(): CartState {
     setQuantity: (productId, quantity) => quantityMutation.mutate({ productId, quantity }),
     error: addMutation.error ?? quantityMutation.error,
   }
+}
+
+export const CartContext = createContext<CartState | null>(null)
+
+export function useCart(): CartState {
+  const cart = useContext(CartContext)
+  if (!cart) throw new Error('Провайдер корзины недоступен.')
+  return cart
 }

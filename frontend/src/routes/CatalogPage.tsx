@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { productsQuery } from '../api/queries'
@@ -8,6 +9,7 @@ import ProductGridSkeleton from '../components/ProductGridSkeleton'
 import { parseCatalogParams } from '../lib/catalogParams'
 
 export default function CatalogPage() {
+  useDocumentTitle('Каталог игр')
   const [searchParams] = useSearchParams()
   const query = parseCatalogParams(searchParams)
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery(

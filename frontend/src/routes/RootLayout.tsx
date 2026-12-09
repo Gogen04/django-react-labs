@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router'
-import { logout, meQuery } from '../auth/session'
+import { logout } from '../auth/session'
+import { useAuth } from '../auth/useAuth'
 import { useCart } from '../cart/useCart'
 import CategoryNav from '../components/CategoryNav'
 import { formatPrice } from '../lib/format'
@@ -8,14 +8,14 @@ import { formatPrice } from '../lib/format'
 export default function RootLayout() {
   const navigation = useNavigation()
   const navigate = useNavigate()
-  const { data: me } = useQuery(meQuery())
+  const me = useAuth()
   const cart = useCart()
 
   return (
     <>
       <header className="header">
         <Link to="/" className="brand">
-          Магазин
+          Настольная полка
         </Link>
         {navigation.state === 'loading' && <span className="progress">Загрузка…</span>}
         <nav className="nav" aria-label="Основное меню">
@@ -53,7 +53,7 @@ export default function RootLayout() {
           <Outlet />
         </main>
       </div>
-      <footer className="version">Версия {import.meta.env.VITE_APP_VERSION || "1.2.0"}</footer>
+      <footer className="version">Версия {import.meta.env.VITE_APP_VERSION || "2.0.0"}</footer>
     </>
   )
 }

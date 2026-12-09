@@ -1,3 +1,5 @@
+import { CartProvider } from './cart/CartProvider'
+import { AuthProvider } from './auth/AuthProvider'
 import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { orderQuery } from './api/orders'
@@ -21,7 +23,7 @@ const page = async (module: Promise<{ default: ComponentType }>) => ({
 export const router = createBrowserRouter([
   {
     path: '/',
-    Component: RootLayout,
+    Component: () => <AuthProvider><CartProvider><RootLayout /></CartProvider></AuthProvider>,
     ErrorBoundary: RouteError,
     HydrateFallback: () => <p className="muted">Загрузка…</p>,
     loader: async () => {
@@ -79,6 +81,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'manager',
+        lazy: () => page(import('./manager/ManagerLayout')),
         ErrorBoundary: RouteError,
         loader: async ({ request }) => {
           await requireManager(request)
@@ -89,6 +92,10 @@ export const router = createBrowserRouter([
             path: 'orders',
             lazy: () => page(import('./manager/ManagerOrdersPage')),
           },
+          { path: 'products', lazy: async () => ({ Component: (await import('./manager/EditorPages')).ManagedCatalog }) },
+          { path: 'products/new', lazy: () => page(import('./manager/EditorPages')) },
+          { path: 'products/:id/edit', lazy: () => page(import('./manager/EditorPages')) },
+          { path: 'sales', lazy: () => page(import('./manager/SalesPage')) },
         ],
       },
       { path: '*', Component: NotFoundPage },

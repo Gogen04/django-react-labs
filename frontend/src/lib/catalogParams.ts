@@ -28,6 +28,7 @@ export function parseCatalogParams(searchParams: URLSearchParams): ProductQuery 
   if (priceMax > 0) query.price_max = priceMax
   if (searchParams.get('in_stock') === 'true') query.in_stock = true
   if (searchParams.get('on_sale') === 'true') query.on_sale = true
+  if (searchParams.get('pickup_only') === 'true') query.pickup_only = true
   const ordering = searchParams.get('ordering')
   if (ordering && orderingValues.has(ordering)) query.ordering = [ordering as Ordering]
   const page = Number(searchParams.get('page'))

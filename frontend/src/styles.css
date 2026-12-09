@@ -327,3 +327,14 @@ button.secondary {
 
 .version { padding: 1.25rem; text-align: center; color: var(--muted); }
 @media (max-width: 420px) { .header { flex-wrap: wrap; } .nav { flex-wrap: wrap; } }
+
+.manager-nav, .period { display: flex; flex-wrap: wrap; gap: .85rem; margin-bottom: 1.2rem; }
+.manager-nav .active { font-weight: 700; }
+.managed-products { padding-left: 1.25rem; }
+.managed-products li { margin: .65rem 0; }
+.managed-products span { display: block; color: var(--muted); }
+.preview { width: min(220px, 100%); object-fit: contain; }
+.report-bars { list-style: none; padding: 0; }
+.report-bars li { display: grid; grid-template-columns: minmax(5.5rem, 1fr) 2fr auto; gap: .5rem; align-items: center; }
+.report-bars meter { width: 100%; }
+:focus-visible { outline: 2px solid #12647a; outline-offset: 3px; }

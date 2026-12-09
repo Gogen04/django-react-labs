@@ -13,6 +13,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const cart = useCart()
+  const pickupOnly = cart.items.some(item => item.pickup_only)
   const { data: me } = useQuery(meQuery())
   const {
     register,
@@ -84,9 +85,10 @@ export default function CheckoutPage() {
           <input type="radio" value="pickup" {...register('delivery_method')} /> Самовывоз
         </label>
         <label className="inline">
-          <input type="radio" value="courier" {...register('delivery_method')} /> Курьер
+          <input type="radio" value="courier" disabled={pickupOnly} {...register('delivery_method')} /> Курьер
         </label>
       </fieldset>
+      {pickupOnly && <p>Для крупноформатной игры в корзине доступен только самовывоз.</p>}
       {delivery === 'courier' && (
         <>
           <label>
@@ -110,7 +112,7 @@ export default function CheckoutPage() {
           {errors.root.message}
         </p>
       )}
-      <button type="submit" disabled={isSubmitting}>
+      <button type="submit" disabled={isSubmitting || (pickupOnly && delivery === 'courier')}>
         {isSubmitting ? 'Отправка…' : 'Подтвердить заказ'}
       </button>
     </form>

@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import AddToCartButton from '../components/AddToCartButton'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
@@ -9,11 +10,13 @@ export default function ProductPage() {
   const { slug } = useParams() as { slug: string }
   const { data: product } = useSuspenseQuery(productQuery(slug))
 
+  useDocumentTitle(product.name)
+
   return (
     <article className="details">
       <Link to={`/?category=${product.category.slug}`}>← {product.category.name}</Link>
       <h1>{product.name}</h1>
-      <img className="product-image" src={product.image ?? '/no-image.svg'} alt={product.name} />
+      {product.image && <img className="product-image" src={product.image} alt={product.name} />}
       <p className="muted">Артикул {product.sku}</p>
       <p className="price">
         {formatPrice(product.price)}

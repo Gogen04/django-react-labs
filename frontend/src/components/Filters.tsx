@@ -70,6 +70,11 @@ export default function Filters() {
         />
         Со скидкой
       </label>
+      <label className="inline">
+        <input type="checkbox" checked={searchParams.get('pickup_only') === 'true'}
+          onChange={event => update('pickup_only', event.target.checked ? 'true' : '')} />
+        Только самовывоз
+      </label>
       <label>
         Сортировка
         <select

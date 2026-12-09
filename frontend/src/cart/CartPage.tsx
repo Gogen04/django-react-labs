@@ -9,6 +9,7 @@ export default function CartPage() {
     return (
       <section className="details narrow">
         <h1>Корзина</h1>
+      {cart.items.some(item => item.pickup_only) && <p>Для крупноформатной игры доступен только самовывоз.</p>}
         <p className="muted">
           Корзина пуста. <Link to="/">В каталог</Link>
         </p>
@@ -19,6 +20,7 @@ export default function CartPage() {
   return (
     <section className="details narrow">
       <h1>Корзина</h1>
+      {cart.items.some(item => item.pickup_only) && <p>Для крупноформатной игры доступен только самовывоз.</p>}
       <table className="table">
         <tbody>
           {cart.items.map((item) => (
