@@ -2,6 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 
@@ -18,9 +19,29 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
 
+class CatalogPagination(PageNumberPagination):
+    page_size = 20
+
+    def get_paginated_response_schema(self, schema):
+        response = super().get_paginated_response_schema(schema)
+        response["properties"]["suggestion"] = {"type": "string", "nullable": True}
+        return response
+
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        query = self.request.query_params.get("q", "").strip()
+        if self.page.paginator.count == 0 and query:
+            response.data["suggestion"] = (
+                Product.objects.active().similar_to(query)
+                .values_list("name", flat=True).first()
+            )
+        return response
+
+
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.AllowAny]
     serializer_class = ProductSerializer
+    pagination_class = CatalogPagination
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProductFilter

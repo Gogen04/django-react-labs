@@ -600,6 +600,7 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Product"][];
+            suggestion?: string | null;
         };
         PatchedDepartmentRequest: {
             name?: string;

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { orderQuery } from './api/orders'
 import { categoriesQuery, productQuery, productsQuery } from './api/queries'
 import { meQuery, requireManager, requireUser } from './auth/session'
@@ -18,7 +18,7 @@ const page = async (module: Promise<{ default: ComponentType }>) => ({
   Component: (await module).default,
 })
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/',
     Component: RootLayout,
@@ -94,4 +94,4 @@ export const router = createBrowserRouter([
       { path: '*', Component: NotFoundPage },
     ],
   },
-])
+]

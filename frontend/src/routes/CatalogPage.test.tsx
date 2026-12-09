@@ -44,3 +44,19 @@ test('при ошибке сервера показывает сообщение
   expect(await screen.findByRole('alert')).toHaveTextContent('Сервис недоступен')
   expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument()
 })
+
+test('при быстром вводе фильтра цены уходит один дополнительный запрос', async () => {
+  const values: string[] = []
+  server.use(http.get('/api/catalog/products/', ({ request }) => {
+    const value = new URL(request.url).searchParams.get('price_min')
+    if (value) values.push(value)
+    return HttpResponse.json({ count: 0, next: null, previous: null, results: [] })
+  }))
+  renderRoute(<CatalogPage />)
+  await screen.findByText(/Ничего не найдено/)
+  await userEvent.type(screen.getByLabelText('Цена от'), '1500')
+  expect(values).toEqual([])
+  await screen.findByText('/?price_min=1500')
+  await screen.findByText(/Ничего не найдено/)
+  expect(values).toEqual(['1500'])
+})
