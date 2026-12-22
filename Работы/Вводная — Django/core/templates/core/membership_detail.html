@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}{{ object.client_name }} — абонемент{% endblock %}
+{% block content %}
+<a href="{% url 'membership-list' %}">Все абонементы</a>
+<h1>{{ object.client_name }}</h1>
+<dl>
+  <dt>Тариф</dt><dd>{{ object.plan }}</dd>
+  <dt>Дата начала</dt><dd>{{ object.start_date|date:"d.m.Y" }}</dd>
+  <dt>Статус</dt><dd>{{ object.is_active|yesno:"Активен,Неактивен" }}</dd>
+</dl>
+{% endblock %}

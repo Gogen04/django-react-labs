@@ -1,0 +1,44 @@
+{
+  "name": "shop-frontend",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "api:types": "openapi-typescript ../schema.yml -o src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5",
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-query-devtools": "^5",
+    "openapi-fetch": "^0.15",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7",
+    "react-router": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@testing-library/dom": "^10",
+    "@testing-library/jest-dom": "^6",
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "jsdom": "^29",
+    "msw": "^3",
+    "openapi-typescript": "^7",
+    "oxlint": "^1",
+    "typescript": "~5.9.3",
+    "vite": "^8",
+    "vitest": "^4"
+  }
+}

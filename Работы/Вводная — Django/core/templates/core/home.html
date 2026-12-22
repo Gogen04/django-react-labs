@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Hello, Django!</h1>
+<p>Журнал абонементов турникета фитнес-клуба.</p>
+<a class="button" href="{% url 'membership-list' %}">Открыть журнал</a>
+{% endblock %}

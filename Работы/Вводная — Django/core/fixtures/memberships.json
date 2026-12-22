@@ -1,0 +1,52 @@
+[
+{
+  "model": "core.membership",
+  "pk": 1,
+  "fields": {
+    "client_name": "Анна Иванова",
+    "plan": "Месячный",
+    "start_date": "2026-12-01",
+    "is_active": true
+  }
+},
+{
+  "model": "core.membership",
+  "pk": 2,
+  "fields": {
+    "client_name": "Иван Соколов",
+    "plan": "Годовой",
+    "start_date": "2026-11-18",
+    "is_active": true
+  }
+},
+{
+  "model": "core.membership",
+  "pk": 3,
+  "fields": {
+    "client_name": "Елена Волкова",
+    "plan": "Пробный",
+    "start_date": "2026-11-19",
+    "is_active": false
+  }
+},
+{
+  "model": "core.membership",
+  "pk": 4,
+  "fields": {
+    "client_name": "Дмитрий Орлов",
+    "plan": "Квартальный",
+    "start_date": "2026-12-03",
+    "is_active": true
+  }
+},
+{
+  "model": "core.membership",
+  "pk": 5,
+  "fields": {
+    "client_name": "Мария Кузнецова",
+    "plan": "Месячный",
+    "start_date": "2026-11-10",
+    "is_active": false
+  }
+}
+]

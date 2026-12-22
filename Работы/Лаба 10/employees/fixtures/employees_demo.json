@@ -1,0 +1,48 @@
+[
+  {
+    "model": "employees.department",
+    "pk": 1,
+    "fields": {
+      "name": "Продажи",
+      "description": ""
+    }
+  },
+  {
+    "model": "employees.department",
+    "pk": 2,
+    "fields": {
+      "name": "Склад",
+      "description": ""
+    }
+  },
+  {
+    "model": "employees.employee",
+    "pk": 1,
+    "fields": {
+      "full_name": "Анна Иванова",
+      "position": "Менеджер",
+      "hired_at": "2026-09-01",
+      "department": 1
+    }
+  },
+  {
+    "model": "employees.employee",
+    "pk": 2,
+    "fields": {
+      "full_name": "Игорь Петров",
+      "position": "Кладовщик",
+      "hired_at": "2026-09-01",
+      "department": 2
+    }
+  },
+  {
+    "model": "employees.employee",
+    "pk": 3,
+    "fields": {
+      "full_name": "Ольга Соколова",
+      "position": "Консультант",
+      "hired_at": "2026-09-01",
+      "department": 1
+    }
+  }
+]

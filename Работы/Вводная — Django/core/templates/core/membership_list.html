@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block title %}Абонементы{% endblock %}
+{% block content %}
+<h1>Абонементы</h1>
+<a class="button" href="{% url 'membership-create' %}">Добавить абонемент</a>
+<table>
+  <thead><tr><th>Клиент</th><th>Тариф</th><th>Дата начала</th><th>Статус</th></tr></thead>
+  <tbody>
+    {% for member in object_list %}
+    <tr>
+      <td><a href="{{ member.get_absolute_url }}">{{ member.client_name }}</a></td>
+      <td>{{ member.plan }}</td><td>{{ member.start_date|date:"d.m.Y" }}</td>
+      <td>{{ member.is_active|yesno:"Активен,Неактивен" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Абонементов пока нет.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #edf2f4; color: #162b35; font: 16px/1.5 system-ui, sans-serif; }
+header { background: #102f3a; color: white; }
+nav { width: min(940px, 100%); margin: auto; padding: 18px 24px; display: flex; gap: 20px; flex-wrap: wrap; }
+nav a { color: white; }
+.brand { font-weight: 750; text-decoration: none; }
+main { width: min(940px, calc(100% - 32px)); margin: 32px auto; padding: clamp(16px, 5vw, 40px); border-radius: 12px; background: white; overflow: auto; }
+a { color: #12647a; }
+h1 { margin: 0 0 16px; }
+.button, button { display: inline-block; border: 0; border-radius: 6px; padding: 8px 14px; background: #12647a; color: white; font: inherit; text-decoration: none; cursor: pointer; }
+table { margin-top: 20px; width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid #d6e0e5; text-align: left; }
+dt { font-weight: 700; }
+dd { margin: 0 0 12px; }
+input:not([type=checkbox]) { font: inherit; padding: 6px; max-width: 100%; }
